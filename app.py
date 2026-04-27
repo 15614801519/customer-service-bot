@@ -1,13 +1,16 @@
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-import openai
 import os
+import requests
 
 # 从环境变量获取 DashScope API 密钥
 api_key = os.getenv("DASHSCOPE_API_KEY")
 
 app = FastAPI()
+
+# 获取端口，默认为 8000
+port = int(os.getenv("PORT", "8000"))
 
 # 配置 CORS
 app.add_middleware(
@@ -30,8 +33,11 @@ async def chat(request: Request):
         return {"response": "请输入问题"}
     
     try:
+        # 检查 API 密钥是否设置
+        if not api_key:
+            return {"response": "错误：未设置 DASHSCOPE_API_KEY 环境变量"}
+        
         # 调用 DashScope API
-        import requests
         url = "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation"
         headers = {
             "Content-Type": "application/json",
